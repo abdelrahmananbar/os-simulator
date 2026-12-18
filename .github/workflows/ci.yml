@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GTK 3
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev
+      - name: Build
+        run: make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -D_POSIX_C_SOURCE=200809L"
+      - name: Test
+        run: make test
+      - name: Run the course programs with each scheduler
+        run: |
+          for s in fcfs rr mlfq; do
+            echo "== $s"
+            build/os-sim-cli --scheduler $s --quantum 2 --files build --input 1,5,notes.txt,hello,notes.txt \
+              programs/program_1.txt@0 programs/program_2.txt@1 programs/program_3.txt@4
+          done
+      - name: Deadlock is reported
+        run: |
+          set +e
+          build/os-sim-cli --scheduler rr --quantum 1 programs/deadlock_a.txt programs/deadlock_b.txt
+          test $? -eq 3
+      - name: Thread scheduling experiment
+        run: |
+          echo "a e 1 5" | sudo build/threads rr
+          echo "a e 1 5" | sudo build/threads fifo

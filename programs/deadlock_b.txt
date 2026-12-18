@@ -1,0 +1,7 @@
+# Takes the screen first, then the file: run with deadlock_a to see a deadlock.
+semWait userOutput
+assign y 9
+semWait file
+print y
+semSignal file
+semSignal userOutput

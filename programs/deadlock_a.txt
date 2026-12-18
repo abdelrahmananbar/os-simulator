@@ -1,0 +1,7 @@
+# Takes the file first, then the screen.
+semWait file
+assign x 7
+semWait userOutput
+print x
+semSignal userOutput
+semSignal file
